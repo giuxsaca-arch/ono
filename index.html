@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ONO</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='15' fill='%23e5391f'/><ellipse cx='16' cy='18' rx='7' ry='8' fill='%2317110f'/></svg>">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">
+{ "imports": { "three": "./vendor/three.module.js", "three/addons/": "./vendor/jsm/" } }
+</script>
+</head>
+<body>
+<canvas id="view"></canvas>
+
+<div id="hud" hidden>
+  <section class="side me">
+    <div class="who"><b id="my-name">Tu</b><span class="pips" id="my-pips"></span></div>
+    <div class="bar life"><i id="my-ghost"></i><i id="my-life"></i></div>
+    <div class="bar ki"><i id="my-ki"></i></div>
+  </section>
+  <div id="clock"></div>
+  <section class="side foe" id="foe-side">
+    <div class="who"><span class="pips" id="foe-pips"></span><b id="foe-name"></b></div>
+    <div class="bar life"><i id="foe-ghost"></i><i id="foe-life"></i></div>
+    <div class="bar ki"><i id="foe-ki"></i></div>
+  </section>
+  <aside id="forest-info">
+    <p><span>Isolamento</span><b id="isolation"></b></p>
+    <p><span>Versi scoperti</span><b id="found"></b></p>
+    <p id="leak-row"><span>Trapelati</span><b id="leaks"></b></p>
+  </aside>
+  <ul id="versi"></ul>
+  <div id="cross"></div>
+  <div id="markers"></div>
+  <div id="combo"></div>
+  <div id="toast" role="status"></div>
+  <div id="announce"></div>
+  <article id="discovery" hidden>
+    <small>Nuovo potere</small>
+    <h2></h2>
+    <p class="call"></p>
+    <p class="about"></p>
+  </article>
+  <footer id="mouth">
+    <div id="last"><b></b><span></span></div>
+    <canvas id="ribbon" width="560" height="64"></canvas>
+  </footer>
+</div>
+
+<main id="title">
+  <header>
+    <h1>ONO</h1>
+    <p>Si combatte con la bocca.</p>
+  </header>
+  <nav>
+    <button data-go="forest" class="big">Bosco segreto<small>Prova versi e scopri poteri, lontano da orecchie indiscrete</small></button>
+    <button data-go="ladder">Sfida un rivale<small id="rank-line"></small></button>
+    <button data-go="online">Duello online<small>Uno contro uno, dal vivo</small></button>
+    <button data-go="grimoire">Grimorio<small id="found-line"></small></button>
+    <button data-go="settings">Microfono e suono<small id="mic-line"></small></button>
+  </nav>
+</main>
+
+<section class="sheet" id="mic-gate" hidden>
+  <h2>Serve la tua voce</h2>
+  <p>I versi vengono ascoltati e riconosciuti qui, nel browser. Nulla viene registrato o spedito.</p>
+  <div class="choice">
+    <button data-mic="cuffie"><b>Uso le cuffie</b><small>La scelta migliore: risposta immediata</small></button>
+    <button data-mic="casse"><b>Uso le casse</b><small>Attiva la cancellazione dell'eco</small></button>
+  </div>
+  <p class="error" id="mic-error"></p>
+  <button class="link" data-mic="muto">Continua senza microfono (tasti 1-6)</button>
+</section>
+
+<section class="sheet wide" id="ladder" hidden>
+  <h2>Rivali</h2>
+  <div id="rivals"></div>
+  <button class="link" data-back>Indietro</button>
+</section>
+
+<section class="sheet" id="online" hidden>
+  <h2>Duello online</h2>
+  <label>Il tuo nome <input id="nick" maxlength="16" autocomplete="off"></label>
+  <div class="choice">
+    <button data-net="host"><b>Crea una stanza</b><small>Ricevi un codice da dare al rivale</small></button>
+    <button data-net="quick"><b>Primo che capita</b><small>Chiunque sia in attesa su questo server</small></button>
+  </div>
+  <form id="join"><input id="code" placeholder="PA-WOW-ZIU" autocomplete="off" aria-label="Codice stanza"><button>Entra</button></form>
+  <p id="net-status"></p>
+  <button class="link" data-back>Indietro</button>
+</section>
+
+<section class="sheet wide" id="grimoire" hidden>
+  <h2>Grimorio</h2>
+  <p id="grimoire-count"></p>
+  <div id="pages"></div>
+  <button class="link" data-back>Chiudi</button>
+</section>
+
+<section class="sheet" id="settings" hidden>
+  <h2>Microfono e suono</h2>
+  <label>Microfono <select id="device"></select></label>
+  <label class="check"><input type="checkbox" id="phones"> Uso le cuffie</label>
+  <label>Sensibilità <input type="range" id="sensitivity" min="6" max="24" step="1"></label>
+  <p class="note">Se il gioco reagisce ai rumori di fondo, abbassala. Se non sente i versi deboli, alzala.</p>
+  <label>Volume del gioco <input type="range" id="volume" min="0" max="1" step="0.05"></label>
+  <canvas id="meter" width="520" height="90"></canvas>
+  <p id="meter-word">Fai un verso</p>
+  <button class="link" data-back>Indietro</button>
+</section>
+
+<section class="sheet" id="pause" hidden>
+  <h2>Pausa</h2>
+  <div class="choice column">
+    <button data-pause="resume"><b>Riprendi</b></button>
+    <button data-pause="grimoire"><b>Grimorio</b></button>
+    <button data-pause="settings"><b>Microfono e suono</b></button>
+    <button data-pause="quit"><b>Torna al titolo</b></button>
+  </div>
+</section>
+
+<section class="sheet" id="result" hidden>
+  <h2></h2>
+  <p></p>
+  <div class="choice column">
+    <button data-result="again"><b>Rivincita</b></button>
+    <button data-result="forest"><b>Torna nel bosco</b></button>
+    <button data-result="quit"><b>Titolo</b></button>
+  </div>
+</section>
+
+<div id="loading">Preparo il bosco…</div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
